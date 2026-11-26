@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sources &amp; method — Statistik Indonesia</title>
+<meta name="description" content="Sources &amp; method: real national statistics for Indonesia, 2024–2025, from BPS, the World Bank, the IMF, UNDP and WHO.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><h1>Statistik <span>Indonesia</span></h1><p>National statistics explorer · figures to 2024–2025 · updated 26 November 2026</p></div></header>
+<nav class="main" aria-label="Sections"><div class="wrap"><a href="index.html">Overview</a><a href="population.html">Population</a><a href="economy.html">Economy</a><a href="employment.html">Employment</a><a href="health.html">Health</a><a href="education.html">Education</a><a href="regions.html">Regions</a><a href="method.html" class="active" aria-current="page">Sources & method</a></div></nav>
+<main>
+<h2>Sources &amp; method</h2>
+<p class="lede">Every figure on this site comes from a public official or international source, and the year of each figure is shown next to it. Nothing here is estimated by this site except where it says so.</p>
+<section class="panel"><h3>Sources</h3>
+<table><thead><tr><th>Source</th><th>What it supplied</th></tr></thead><tbody>
+<tr><td>BPS — Statistics Indonesia (bps.go.id)</td><td>Population by province, GDP growth and inflation, labour force and unemployment (Sakernas), poverty rate, mean and expected years of schooling.</td></tr>
+<tr><td>World Bank — World Development Indicators</td><td>Population totals and growth, GDP and GDP per capita (nominal and PPP), life expectancy, infant and under-5 mortality, enrolment, literacy, health spending, physicians, water and electricity access.</td></tr>
+<tr><td>IMF — World Economic Outlook</td><td>GDP and GDP per capita for 2025, real GDP growth 2025.</td></tr>
+<tr><td>UNDP — Human Development Report 2023/24</td><td>Human Development Index 0.749 (2023).</td></tr>
+<tr><td>WHO</td><td>Maternal mortality ratio, stunting prevalence.</td></tr>
+</tbody></table></section>
+<section class="panel"><h3>Method notes</h3>
+<p><strong>Anchor year.</strong> Most figures are for 2024, the latest year with complete data at the time of writing (26 November 2026); 2025 figures are labelled as estimates where they are.</p>
+<p><strong>Life expectancy.</strong> The World Bank figure (71.3 years) is used throughout; BPS publishes a higher figure (about 73–74 years) from a different estimation method, which is why other Indonesian sources may disagree.</p>
+<p><strong>Unemployment.</strong> BPS reports two measures: the World Bank/ILO-modelled rate (4.9% for 2024) and the survey rate (4.82% in February 2024). Both are shown and labelled.</p>
+<p><strong>Provincial GDP per capita.</strong> Converted from BPS regional accounts in rupiah at the 2024 average exchange rate and rounded to the nearest US$100; treat as approximate.</p>
+<p><strong>How this site is built.</strong> The program <code>main.ts</code> (Node 22, standard library only) generates every page in <code>app/</code> from the data table and templates embedded in it — run <code>node main.ts</code> twice and the output is byte-identical. Charts are inline SVG drawn from the same data, so they can never disagree with the tables. No network request is made at build time or at run time.</p></section>
+<section class="panel"><h3>Download the data</h3>
+<p>The full data table behind every page is in <a href="data.json">data.json</a> — open it, copy it, check it against the sources above.</p></section>
+</main>
+<footer>Statistik Indonesia — an independent statistics explorer. Figures from BPS — Statistics Indonesia, the World Bank, the IMF, UNDP and WHO; see <a href="method.html">Sources &amp; method</a>. All pages, charts and controls work offline from static files.</footer>
+<script src="app.js"></script>
+</body>
+</html>
