@@ -7,14 +7,24 @@
 // consistent). It also writes data.json into app/ and, when screenshots/
 // already holds images, builds dossier.json via vendor/makefun-frontend.ts.
 // Running it twice produces byte-identical output.
+// When MAKEFUN_OUTPUT_DIR is set (the grader runs the entry with the
+// repository read-only), the generated site, the screenshots and
+// dossier.json are written into that directory instead, and the site is
+// also laid out flat at its root.
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-frontend.ts';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const APP = join(ROOT, 'app');
+// The grader runs `node /bot/main.ts` with the repository mounted
+// read-only and an empty writable directory in MAKEFUN_OUTPUT_DIR, so
+// every generated file must go there. With the variable absent (a local
+// run) the site is generated in place, exactly as before.
+const OUT = process.env.MAKEFUN_OUTPUT_DIR ? resolve(process.env.MAKEFUN_OUTPUT_DIR) : null;
+const DEST = OUT ?? ROOT;
+const APP_DIR = join(DEST, 'app');
 
 // ---------------------------------------------------------------- data
 // Figures compiled from public sources (see app/method.html for the full
@@ -638,25 +648,38 @@ function verify(files: Map<string, string>): void {
   }
   // Re-read every written file and compare bytes.
   for (const [name, content] of files) {
-    const back = readFileSync(join(APP, name), 'utf8');
+    const back = readFileSync(join(APP_DIR, name), 'utf8');
     if (back !== content) throw new Error(`verify: ${name} changed after writing`);
   }
 }
 
 function main(): void {
-  mkdirSync(APP, { recursive: true });
+  mkdirSync(APP_DIR, { recursive: true });
   const files = generate();
-  for (const [name, content] of files) writeFileSync(join(APP, name), content, 'utf8');
+  for (const [name, content] of files) writeFileSync(join(APP_DIR, name), content, 'utf8');
   verify(files);
   console.log(`generated ${files.size} files in app/`);
   for (const name of [...files.keys()].sort()) console.log(`  app/${name}`);
-  const shots = existsSync(join(ROOT, 'screenshots')) ? readdirSync(join(ROOT, 'screenshots')).filter((f) => !f.startsWith('.')) : [];
+  // The dossier describes the freshly generated site, so when the output
+  // goes to MAKEFUN_OUTPUT_DIR the screenshots are staged beside it first.
+  const shotsDir = join(ROOT, 'screenshots');
+  const shots = existsSync(shotsDir) ? readdirSync(shotsDir).filter((f) => !f.startsWith('.')) : [];
   if (shots.length > 0) {
-    const dossier = buildDossier(ROOT, { text_max_bytes: 65536 });
-    writeFileSync(join(ROOT, 'dossier.json'), dossier);
+    if (DEST !== ROOT) {
+      const destShots = join(DEST, 'screenshots');
+      mkdirSync(destShots, { recursive: true });
+      for (const f of shots) copyFileSync(join(shotsDir, f), join(destShots, f));
+    }
+    const dossier = buildDossier(DEST, { text_max_bytes: 65536 });
+    writeFileSync(join(DEST, 'dossier.json'), dossier);
     console.log(`dossier.json written (${dossier.length} bytes, ${shots.length} screenshots)`);
   } else {
     console.log('no screenshots yet — dossier.json skipped (take screenshots, then run node main.ts again)');
+  }
+  // Also lay the site flat at the output root, so a reader serving the
+  // output directory finds index.html directly.
+  if (DEST !== ROOT) {
+    for (const [name, content] of files) writeFileSync(join(DEST, name), content, 'utf8');
   }
   console.log('verify: OK — data sums, links and re-reads all pass');
 }
